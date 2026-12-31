@@ -46,8 +46,10 @@ async def upsert_user(profile: dict) -> str:
             INSERT INTO forum_users (id, display_name, avatar_url, provider)
             VALUES ($1::uuid, $2, $3, 'google')
             ON CONFLICT (id) DO UPDATE
-              SET display_name = EXCLUDED.display_name,
-                  avatar_url   = EXCLUDED.avatar_url
+              SET display_name = CASE WHEN forum_users.display_name = 'Usuário'
+                                      THEN EXCLUDED.display_name
+                                      ELSE forum_users.display_name END,
+                  avatar_url = COALESCE(forum_users.avatar_url, EXCLUDED.avatar_url)
             """,
             user_id,
             display_name,
