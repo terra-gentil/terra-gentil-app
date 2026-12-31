@@ -87,6 +87,10 @@ class Settings(BaseSettings):
         default="",
         description="UUIDs/Google sub dos admins do fórum, separados por vírgula",
     )
+    MODERADORES: str = Field(
+        default="",
+        description="Moderadores por site (app/core/moderacao.py): 'pj:<uuid>,pj:<uuid>'",
+    )
 
     @property
     def admin_user_ids(self) -> set[str]:

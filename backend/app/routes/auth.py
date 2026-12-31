@@ -10,6 +10,7 @@ import jwt as jose_jwt  # PyJWT (o python-jose tinha CVEs)
 from starlette.config import Config
 
 from app.core.config import settings
+from app.core.moderacao import sites_que_modera
 from app.services.auth_service import create_jwt, upsert_user, verify_jwt
 from app.services.db import get_conn
 
@@ -164,6 +165,7 @@ async def me(credentials: HTTPAuthorizationCredentials = Depends(_bearer)):
         "display_name": row["display_name"],
         "avatar_url": row["avatar_url"],
         "is_admin": bool(row["is_admin"]) or settings.is_admin(str(row["id"])),
+        "modera": sites_que_modera(str(row["id"])),
     }
 
 

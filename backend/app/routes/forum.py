@@ -5,6 +5,7 @@ from typing import Optional
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, Response, status
 
 from app.core.config import settings
+from app.core.moderacao import pode_moderar
 from app.core.limiter import limiter
 from app.schemas.forum import (
     PostCreate,
@@ -289,7 +290,7 @@ async def deletar_topic(
         )
         if not row:
             raise HTTPException(status_code=404, detail="Tópico não encontrado")
-        if row["user_id"] != user_id and not settings.is_admin(user_id):
+        if row["user_id"] != user_id and not pode_moderar(user_id, site):
             raise HTTPException(status_code=403, detail="Sem permissão para apagar este tópico")
         await conn.execute("DELETE FROM forum_topics WHERE id = $1::uuid", topic_id)
     logger.info("Tópico deletado id=%s por user=%s admin=%s", topic_id, user_id, settings.is_admin(user_id))
@@ -310,7 +311,7 @@ async def deletar_post(
         )
         if not row:
             raise HTTPException(status_code=404, detail="Resposta não encontrada")
-        if row["user_id"] != user_id and not settings.is_admin(user_id):
+        if row["user_id"] != user_id and not pode_moderar(user_id, site):
             raise HTTPException(status_code=403, detail="Sem permissão para apagar esta resposta")
         await conn.execute("DELETE FROM forum_posts WHERE id = $1::uuid", post_id)
     logger.info("Post deletado id=%s por user=%s admin=%s", post_id, user_id, settings.is_admin(user_id))
@@ -331,7 +332,7 @@ async def _exigir_dono_ou_admin(conn, tabela: str, alvo_id: str, site: str, user
     )
     if not row:
         raise HTTPException(status_code=404, detail=nao_achou)
-    if row["user_id"] != user_id and not settings.is_admin(user_id):
+    if row["user_id"] != user_id and not pode_moderar(user_id, site):
         raise HTTPException(status_code=403, detail=sem_permissao)
 
 
