@@ -116,11 +116,14 @@ def preparar_imagem(image_bytes: bytes) -> tuple[bytes, tuple[int, int], tuple[i
         img = Image.open(BytesIO(image_bytes))
         img.verify()
         img = Image.open(BytesIO(image_bytes))
+        original = img.size
+        # JPEG: ja decodifica reduzido (nunca abaixo do dobro do alvo), sem abrir a foto inteira na memoria
+        escala = LADO_MAXIMO_PX * 2 / max(original)
+        img.draft("RGB", (max(1, int(original[0] * escala)), max(1, int(original[1] * escala))))
         img.load()
     except Exception as exc:
         raise ClaudeServiceError("imagem_invalida", str(exc)) from exc
 
-    original = img.size
     img = ImageOps.exif_transpose(img)
     if img.mode != "RGB":
         # Transparencia vira fundo branco, para nao escurecer a foto no JPEG

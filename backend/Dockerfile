@@ -26,7 +26,8 @@ WORKDIR /app
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PATH=/root/.local/bin:$PATH \
-    PORT=8000
+    PORT=8000 \
+    MALLOC_ARENA_MAX=2
 
 COPY --from=builder /root/.local /root/.local
 COPY ./app ./app

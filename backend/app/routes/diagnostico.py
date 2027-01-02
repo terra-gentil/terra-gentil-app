@@ -16,7 +16,7 @@ import logging
 import random
 import time
 
-from fastapi import APIRouter, File, HTTPException, Request, UploadFile, status
+from fastapi import APIRouter, Depends, File, HTTPException, Request, UploadFile, status
 
 from app.core.config import settings
 from app.core.limiter import limiter
@@ -32,6 +32,7 @@ from app.services.gemini_service import (
     GeminiServiceError,
     GeminiTimeoutError,
 )
+from app.services.memoria import soltar_memoria_no_fim
 from app.services.trava_diaria import trava_claude
 
 logger = logging.getLogger(__name__)
@@ -124,6 +125,7 @@ async def _ler_foto(file: UploadFile) -> bytes:
 
 @router.post(
     "/diagnostico",
+    dependencies=[Depends(soltar_memoria_no_fim)],
     # v2 primeiro: o relatorio do Claude sai com todos os campos, o do Gemini sai como v1
     response_model=DiagnosticoV2Response | DiagnosticoResponse,
     responses={

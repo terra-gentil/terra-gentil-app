@@ -40,6 +40,9 @@ class GeminiTimeoutError(GeminiServiceError):
 # esperando e tentando de novo quando bate o limite por minuto.
 GEMINI_TIMEOUT_S = 45
 
+# Lado maior da foto enviada ao Gemini
+LADO_MAXIMO_PX = 2048
+
 # Acrescentado ao prompt v1 quando chegam outros angulos da mesma planta
 NOTA_VARIAS_FOTOS = (
     "\n\nAs imagens a seguir são {n} fotos da MESMA planta, em ângulos diferentes. "
@@ -51,7 +54,13 @@ def _abrir_imagem(image_bytes: bytes) -> Image.Image:
     try:
         pil_image = Image.open(BytesIO(image_bytes))
         pil_image.verify()
-        return Image.open(BytesIO(image_bytes))
+        img = Image.open(BytesIO(image_bytes))
+        if max(img.size) > LADO_MAXIMO_PX:
+            # O SDK recomprime a imagem em WebP sem perda: com foto de celular inteira, custava centenas de MB
+            formato = img.format
+            img.thumbnail((LADO_MAXIMO_PX, LADO_MAXIMO_PX), Image.Resampling.LANCZOS)
+            img.format = formato
+        return img
     except Exception as exc:
         raise GeminiServiceError(f"Imagem invalida ou corrompida: {exc}") from exc
 
